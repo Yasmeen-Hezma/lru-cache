@@ -53,17 +53,17 @@ void LRUCache::moveToFront(Node *node) {
 }
 
 // Get value
-int LRUCache::get(int key) {
+std::optional<int> LRUCache::get(int key) {
     auto it = cache.find(key);
     if (it == cache.end()) {
-        return -1;
+        return std::nullopt;
     }
     Node *node = it->second;
     if (isExpired(node)) {
         removeNode(node);
         cache.erase(it);
         delete node;
-        return -1;
+        return std::nullopt;
     }
     moveToFront(node);
     return node->value;

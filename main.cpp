@@ -9,9 +9,14 @@ int main() {
 
     cache.put(1, 10);
     cache.put(2, 20);
-
-    std::cout << cache.get(1) << std::endl;
-    std::cout << cache.get(2) << std::endl;
+    auto value = cache.get(1);
+    if (value.has_value()) {
+        std::cout << value.value() << std::endl;
+    }
+    value = cache.get(2);
+    if (value.has_value()) {
+        std::cout << value.value() << std::endl;
+    }
 
 
     return 0;

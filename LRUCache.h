@@ -6,6 +6,7 @@
 #define LRU_CACHE_LRUCACHE_H
 #include <unordered_map>
 #include <chrono>
+#include <optional>
 
 class LRUCache {
     using Clock = std::chrono::steady_clock;
@@ -39,7 +40,7 @@ public:
 
     ~LRUCache();
 
-    int get(int key);
+    std::optional<int> get(int key);
 
     void put(int key, int value);
 

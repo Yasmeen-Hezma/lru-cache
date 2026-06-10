@@ -4,6 +4,7 @@
 
 #include <gtest/gtest.h>
 #include "../LRUCache.h"
+#include <thread>
 
 TEST(LRUCacheTest, BasicPutGet) {
     LRUCache cache(2);
@@ -43,4 +44,21 @@ TEST(LRUCacheTest, MissingKey) {
     cache.put(1, 10);
     EXPECT_EQ(cache.get(1), 10);
     EXPECT_EQ(cache.get(2), -1);
+}
+
+TEST(LRUCacheTest, TTLExpiry) {
+    LRUCache cache(2, 50);
+    cache.put(1, 10);
+    EXPECT_EQ(cache.get(1), 10); // alive
+    std::this_thread::sleep_for(std::chrono::milliseconds(60));
+    EXPECT_EQ(cache.get(1), -1); // expired
+}
+
+TEST(LRUCacheTest, TTLRefreshedPut) {
+    LRUCache cache(2, 200);
+    cache.put(1, 10);
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    cache.put(1, 20); // reset TTL
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    EXPECT_EQ(cache.get(1), 20); // still alive !
 }

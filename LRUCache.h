@@ -5,17 +5,23 @@
 #ifndef LRU_CACHE_LRUCACHE_H
 #define LRU_CACHE_LRUCACHE_H
 #include <unordered_map>
+#include <chrono>
 
 class LRUCache {
+    using Clock = std::chrono::steady_clock;
+    using TimePoint = std::chrono::time_point<Clock>;
+
     struct Node {
         int key, value;
         Node *prev, *next;
+        TimePoint expiresAt;
 
-        Node(int k, int v) : key(k), value(v), prev(nullptr), next(nullptr) {
+        Node(int k, int v, TimePoint exp) : key(k), value(v), prev(nullptr), next(nullptr), expiresAt(exp) {
         }
     };
 
     int capacity;
+    std::chrono::milliseconds ttl;
     std::unordered_map<int, Node *> cache;
     Node *head;
     Node *tail;
@@ -26,14 +32,18 @@ class LRUCache {
 
     void moveToFront(Node *node);
 
+    bool isExpired(Node *node) const;
+
 public:
-    explicit LRUCache(int capacity);
+    explicit LRUCache(int capacity, int ttlMs = 0);
 
     ~LRUCache();
 
     int get(int key);
 
     void put(int key, int value);
+
+    void purgeExpired();
 };
 
 
